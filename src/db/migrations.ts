@@ -37,4 +37,11 @@ export const migrations: Migration[] = [
       CREATE INDEX IF NOT EXISTS idx_activities_date_start ON activities(date, start_time);
     `,
   },
+  {
+    version: 2,
+    name: 'add_activity_description',
+    sql: `
+      ALTER TABLE activities ADD COLUMN description TEXT NOT NULL DEFAULT '';
+    `,
+  },
 ];

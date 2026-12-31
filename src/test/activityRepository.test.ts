@@ -63,6 +63,7 @@ function rowToActivity(row: Record<string, unknown>): Activity {
   return {
     id: String(row.id),
     title: String(row.title),
+    description: String(row.description ?? ''),
     date: String(row.date),
     startTime: String(row.start_time),
     endTime: String(row.end_time),
@@ -82,6 +83,7 @@ function insert(db: SqlRunner, input: ActivityInput & { id: string }): Activity 
   const a: Activity = {
     id: input.id,
     title: input.title,
+    description: input.description,
     date: input.date,
     startTime: input.startTime,
     endTime: input.endTime,
@@ -95,9 +97,9 @@ function insert(db: SqlRunner, input: ActivityInput & { id: string }): Activity 
     updatedAt: now,
   };
   db.run(
-    `INSERT INTO activities (id,title,date,start_time,end_time,priority,label,recurrence,reminder_minutes_before,status,notified_at,created_at,updated_at)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)`,
-    [a.id, a.title, a.date, a.startTime, a.endTime, a.priority, a.label, a.recurrence, a.reminderMinutesBefore, a.status, a.notifiedAt, a.createdAt, a.updatedAt],
+    `INSERT INTO activities (id,title,description,date,start_time,end_time,priority,label,recurrence,reminder_minutes_before,status,notified_at,created_at,updated_at)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+    [a.id, a.title, a.description, a.date, a.startTime, a.endTime, a.priority, a.label, a.recurrence, a.reminderMinutesBefore, a.status, a.notifiedAt, a.createdAt, a.updatedAt],
   );
   return a;
 }
@@ -134,9 +136,12 @@ describe('DB migrations', () => {
     expect(names).toContain('schema_migrations');
   });
 
-  it('records applied migration version', () => {
+  it('records applied migration versions', () => {
     const rows = db.all<{ version: number; name: string }>(`SELECT version, name FROM schema_migrations`);
-    expect(rows).toEqual([{ version: 1, name: 'create_activities' }]);
+    expect(rows).toEqual([
+      { version: 1, name: 'create_activities' },
+      { version: 2, name: 'add_activity_description' },
+    ]);
   });
 });
 
@@ -147,6 +152,7 @@ describe('Activity CRUD (SQL repository layer)', () => {
   const base: ActivityInput & { id: string } = {
     id: 'a1',
     title: 'Planear semana',
+    description: 'Definir prioridades',
     date: '2026-03-10',
     startTime: '09:00',
     endTime: '10:00',
@@ -162,6 +168,7 @@ describe('Activity CRUD (SQL repository layer)', () => {
     const found = getById(db, 'a1');
     expect(found).toBeDefined();
     expect(found?.title).toBe('Planear semana');
+    expect(found?.description).toBe('Definir prioridades');
     expect(found?.priority).toBe('high');
     expect(found?.reminderMinutesBefore).toBe(10);
     expect(found?.recurrence).toBe('none');

@@ -1,5 +1,5 @@
-import { Bell, Pencil, Repeat, Trash2 } from 'lucide-react';
-import type { Activity, ActivityStatus } from '../types';
+import { Bell, Check, Pencil, Repeat, Trash2 } from 'lucide-react';
+import type { Activity } from '../types';
 import { expandRecurrenceLabel } from '../utils/recurrence';
 
 interface Props {
@@ -7,22 +7,22 @@ interface Props {
   compact?: boolean;
   onEdit?: (activity: Activity) => void;
   onDelete?: (id: string) => void;
-  onStatusChange?: (id: string, status: ActivityStatus) => void;
+  onComplete?: (id: string) => void;
 }
 
-const statusLabels: Record<ActivityStatus, string> = {
+const statusLabels: Record<Activity['status'], string> = {
   pending: 'Pendiente',
   in_progress: 'En curso',
   completed: 'Completada',
 };
 
-const priorityLabels: Record<string, string> = {
+const priorityLabels: Record<Activity['priority'], string> = {
   low: 'Baja',
   medium: 'Media',
   high: 'Alta',
 };
 
-const statusStyles: Record<ActivityStatus, string> = {
+const statusStyles: Record<Activity['status'], string> = {
   pending: 'bg-status-pending-bg text-status-pending',
   in_progress: 'bg-status-progress-bg text-status-progress',
   completed: 'bg-status-done-bg text-status-done',
@@ -34,8 +34,9 @@ const priorityStyles: Record<Activity['priority'], string> = {
   high: 'bg-priority-high-bg text-priority-high',
 };
 
-export function ActivityCard({ activity, compact = false, onEdit, onDelete, onStatusChange }: Props) {
+export function ActivityCard({ activity, compact = false, onEdit, onDelete, onComplete }: Props) {
   const timeRange = `${activity.startTime} - ${activity.endTime}`;
+  const description = activity.description?.trim() ?? '';
 
   return (
     <article
@@ -55,68 +56,106 @@ export function ActivityCard({ activity, compact = false, onEdit, onDelete, onSt
           </span>
         </div>
 
-        <div className="mt-3 flex flex-wrap items-center gap-2.5">
-          <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${priorityStyles[activity.priority]}`}>
-            {priorityLabels[activity.priority]}
-          </span>
-          <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[activity.status]}`}>
-            {statusLabels[activity.status]}
-          </span>
-          {activity.label && (
-            <span className="inline-flex items-center rounded-full border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
-              {activity.label}
-            </span>
-          )}
-          {activity.recurrence !== 'none' && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
-              <Repeat size={13} aria-hidden="true" />
-              {expandRecurrenceLabel(activity.recurrence)}
-            </span>
-          )}
-          {activity.reminderMinutesBefore != null && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted" title={`Recordatorio ${activity.reminderMinutesBefore} min antes`}>
-              <Bell size={13} aria-hidden="true" />
-              {activity.reminderMinutesBefore} min
-            </span>
-          )}
-        </div>
+        {description && (
+          <p
+            className={[
+              'm-0 whitespace-pre-line break-words font-normal text-ink-muted',
+              compact ? 'mt-1.5 line-clamp-3 text-xs leading-5' : 'mt-2 text-sm leading-6',
+            ].join(' ')}
+            title={compact ? description : undefined}
+          >
+            {description}
+          </p>
+        )}
 
         {!compact && (
-          <div className="mt-4 flex flex-col gap-3 border-t border-line/70 pt-3 sm:flex-row sm:items-center sm:justify-between">
-            <label className="flex min-w-0 flex-col gap-1.5 sm:max-w-[220px] sm:flex-1">
-              <span className="text-sm font-medium text-ink-muted">Estado</span>
-              <select
-                className="h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition focus:border-accent focus:ring-2 focus:ring-accent/20"
-                value={activity.status}
-                onChange={(e) => onStatusChange?.(activity.id, e.target.value as ActivityStatus)}
-              >
-                <option value="pending">Pendiente</option>
-                <option value="in_progress">En curso</option>
-                <option value="completed">Completada</option>
-              </select>
-            </label>
+          <div className="mt-3 flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2.5">
+              <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${priorityStyles[activity.priority]}`}>
+                {priorityLabels[activity.priority]}
+              </span>
+              <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[activity.status]}`}>
+                {statusLabels[activity.status]}
+              </span>
+              {activity.label && (
+                <span className="inline-flex items-center rounded-full border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
+                  {activity.label}
+                </span>
+              )}
+              {activity.recurrence !== 'none' && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                  <Repeat size={13} aria-hidden="true" />
+                  {expandRecurrenceLabel(activity.recurrence)}
+                </span>
+              )}
+              {activity.reminderMinutesBefore != null && (
+                <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted" title={`Recordatorio ${activity.reminderMinutesBefore} min antes`}>
+                  <Bell size={13} aria-hidden="true" />
+                  {activity.reminderMinutesBefore} min
+                </span>
+              )}
+            </div>
 
-            <div className="flex items-center gap-2 sm:pt-6">
+            <div className="flex shrink-0 items-center gap-2">
               <button
                 type="button"
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-line bg-bg px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 sm:flex-none"
+                className="inline-grid size-11 place-items-center rounded-full border border-status-done/30 bg-bg text-status-done transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-status-done/30 disabled:cursor-default disabled:opacity-50"
+                onClick={() => onComplete?.(activity.id)}
+                disabled={activity.status === 'completed'}
+                aria-label={`Completar ${activity.title}`}
+                title={activity.status === 'completed' ? 'Ya completada' : 'Completar'}
+              >
+                <Check size={18} aria-hidden="true" />
+              </button>
+
+              <button
+                type="button"
+                className="inline-grid size-11 place-items-center rounded-full border border-line bg-bg text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
                 onClick={() => onEdit?.(activity)}
                 aria-label={`Editar ${activity.title}`}
+                title="Editar"
               >
                 <Pencil size={16} aria-hidden="true" />
-                Editar
               </button>
 
               <button
                 type="button"
-                className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-[var(--radius-control)] border border-danger/30 bg-bg px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/20 sm:flex-none"
+                className="inline-grid size-11 place-items-center rounded-full border border-danger/30 bg-bg text-danger transition-colors hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/20"
                 onClick={() => onDelete?.(activity.id)}
                 aria-label={`Eliminar ${activity.title}`}
+                title="Eliminar"
               >
                 <Trash2 size={16} aria-hidden="true" />
-                Eliminar
               </button>
             </div>
+          </div>
+        )}
+
+        {compact && (
+          <div className="mt-3 flex flex-wrap items-center gap-2.5">
+            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${priorityStyles[activity.priority]}`}>
+              {priorityLabels[activity.priority]}
+            </span>
+            <span className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-semibold ${statusStyles[activity.status]}`}>
+              {statusLabels[activity.status]}
+            </span>
+            {activity.label && (
+              <span className="inline-flex items-center rounded-full border border-line bg-surface-muted px-2.5 py-1 text-xs font-medium text-ink-muted">
+                {activity.label}
+              </span>
+            )}
+            {activity.recurrence !== 'none' && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted">
+                <Repeat size={13} aria-hidden="true" />
+                {expandRecurrenceLabel(activity.recurrence)}
+              </span>
+            )}
+            {activity.reminderMinutesBefore != null && (
+              <span className="inline-flex items-center gap-1.5 text-xs text-ink-muted" title={`Recordatorio ${activity.reminderMinutesBefore} min antes`}>
+                <Bell size={13} aria-hidden="true" />
+                {activity.reminderMinutesBefore} min
+              </span>
+            )}
           </div>
         )}
 

@@ -11,6 +11,7 @@ export type ActivityRecurrence = 'none' | 'daily' | 'weekly';
 export interface Activity {
   id: string;
   title: string;
+  description: string;
   date: string; // YYYY-MM-DD
   startTime: string; // HH:mm
   endTime: string; // HH:mm

@@ -6,6 +6,7 @@ import { createId } from '../utils/id';
 interface ActivityRow {
   id: string;
   title: string;
+  description: string;
   date: string;
   start_time: string;
   end_time: string;
@@ -23,6 +24,7 @@ function rowToActivity(row: ActivityRow): Activity {
   return {
     id: row.id,
     title: row.title,
+    description: row.description ?? '',
     date: row.date,
     startTime: row.start_time,
     endTime: row.end_time,
@@ -61,11 +63,12 @@ export async function createActivity(input: ActivityInput): Promise<Activity> {
   const activity: Activity = {
     id: input.id ?? createId(),
     title: input.title.trim(),
+    description: (input.description ?? '').trim(),
     date: input.date,
     startTime: input.startTime,
     endTime: input.endTime,
     priority: input.priority,
-    label: input.label.trim(),
+    label: (input.label ?? '').trim(),
     recurrence: input.recurrence,
     reminderMinutesBefore: input.reminderMinutesBefore,
     status: input.status,
@@ -81,12 +84,13 @@ export async function createActivity(input: ActivityInput): Promise<Activity> {
 function insertActivity(db: SqlRunner, activity: Activity): void {
   db.run(
     `INSERT INTO activities (
-      id, title, date, start_time, end_time, priority, label, recurrence,
+      id, title, description, date, start_time, end_time, priority, label, recurrence,
       reminder_minutes_before, status, notified_at, created_at, updated_at
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       activity.id,
       activity.title,
+      activity.description,
       activity.date,
       activity.startTime,
       activity.endTime,
@@ -109,6 +113,7 @@ export async function updateActivity(id: string, patch: Partial<ActivityInput>):
   const updated: Activity = {
     ...existing,
     ...(patch.title !== undefined ? { title: patch.title.trim() } : {}),
+    ...(patch.description !== undefined ? { description: patch.description.trim() } : {}),
     ...(patch.date !== undefined ? { date: patch.date } : {}),
     ...(patch.startTime !== undefined ? { startTime: patch.startTime } : {}),
     ...(patch.endTime !== undefined ? { endTime: patch.endTime } : {}),
@@ -123,11 +128,12 @@ export async function updateActivity(id: string, patch: Partial<ActivityInput>):
   };
   db.run(
     `UPDATE activities SET
-      title = ?, date = ?, start_time = ?, end_time = ?, priority = ?, label = ?,
+      title = ?, description = ?, date = ?, start_time = ?, end_time = ?, priority = ?, label = ?,
       recurrence = ?, reminder_minutes_before = ?, status = ?, notified_at = ?, updated_at = ?
      WHERE id = ?`,
     [
       updated.title,
+      updated.description,
       updated.date,
       updated.startTime,
       updated.endTime,

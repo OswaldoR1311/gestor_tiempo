@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { CalendarX2, ChevronLeft, ChevronRight, Plus, SlidersHorizontal, X } from 'lucide-react';
-import type { Activity, ActivityFilter, ActivityStatus } from '../types';
+import type { Activity, ActivityFilter } from '../types';
 import { addDays, formatHumanDate, todayKey } from '../utils/date';
 import { ActivityCard } from '../components/ActivityCard';
 
@@ -15,7 +15,7 @@ interface Props {
   labels: string[];
   onEdit: (activity: Activity) => void;
   onDelete: (id: string) => void;
-  onStatusChange: (id: string, status: ActivityStatus) => void;
+  onComplete: (id: string) => void;
   onCreate: () => void;
 }
 
@@ -36,22 +36,20 @@ export function TodayView({
   labels,
   onEdit,
   onDelete,
-  onStatusChange,
+  onComplete,
   onCreate,
 }: Props) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const isToday = date === todayKey();
 
-  const pendingActivities = useMemo(() => {
-    return [...activities]
-      .filter((a) => a.status === 'pending')
-      .sort((a, b) => {
-        const byPriority = priorityRank[a.priority] - priorityRank[b.priority];
-        if (byPriority !== 0) return byPriority;
-        const byStart = a.startTime.localeCompare(b.startTime);
-        if (byStart !== 0) return byStart;
-        return a.title.localeCompare(b.title, 'es');
-      });
+  const sortedActivities = useMemo(() => {
+    return [...activities].sort((a, b) => {
+      const byPriority = priorityRank[a.priority] - priorityRank[b.priority];
+      if (byPriority !== 0) return byPriority;
+      const byStart = a.startTime.localeCompare(b.startTime);
+      if (byStart !== 0) return byStart;
+      return a.title.localeCompare(b.title, 'es');
+    });
   }, [activities]);
 
   const setFilter = <K extends keyof ActivityFilter>(key: K, value: ActivityFilter[K]) => {
@@ -80,11 +78,11 @@ export function TodayView({
             {formatHumanDate(date)}
           </h1>
           <p className="mt-3 mb-0 text-sm leading-6 text-ink-muted">
-            {pendingActivities.length === 0
+            {sortedActivities.length === 0
               ? hasActiveFilters
-                ? 'No hay actividades pendientes que coincidan con los filtros.'
-                : 'No hay actividades pendientes para este día.'
-              : `${pendingActivities.length} ${pendingActivities.length === 1 ? 'actividad pendiente' : 'actividades pendientes'}, ordenadas por prioridad.`}
+                ? 'No hay actividades que coincidan con los filtros.'
+                : 'No hay actividades para este día.'
+              : `${sortedActivities.length} ${sortedActivities.length === 1 ? 'actividad' : 'actividades'}, ordenadas por prioridad.`}
           </p>
         </div>
 
@@ -219,7 +217,7 @@ export function TodayView({
           <div className="flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-10 text-center">
             <p className="m-0 text-sm text-ink-muted">Cargando actividades…</p>
           </div>
-        ) : pendingActivities.length === 0 ? (
+        ) : sortedActivities.length === 0 ? (
           <div className="flex flex-col items-center gap-2.5 rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-10 text-center">
             <div className="grid size-12 place-items-center rounded-full bg-surface-muted text-ink-muted" aria-hidden="true">
               <CalendarX2 size={24} />
@@ -241,13 +239,13 @@ export function TodayView({
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            {pendingActivities.map((activity) => (
+            {sortedActivities.map((activity) => (
               <ActivityCard
                 key={activity.id}
                 activity={activity}
                 onEdit={onEdit}
                 onDelete={onDelete}
-                onStatusChange={onStatusChange}
+                onComplete={onComplete}
               />
             ))}
           </div>

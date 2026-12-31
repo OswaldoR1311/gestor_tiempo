@@ -34,7 +34,8 @@ public/          # iconos estáticos PWA
   - `start_time` / `end_time`: `HH:mm` (24h)
 - Estados de actividad: `pending | in_progress | completed`.
 - Prioridad: `low | medium | high`.
-- Recurrencia simple v1: `none | daily | weekly` (documentada en código y migración).
+- `description`: texto libre opcional (máx. 500), por defecto `''`.
+- Recurrencia simple v1: `none | daily | weekly` (documentada en código y migración); no se expone en el formulario de creación/edición.
 - IDs: UUID v4 generados en cliente (`crypto.randomUUID()` con fallback).
 - UI: usar clases Tailwind + tokens semánticos (`bg-surface`, `text-ink`, `text-accent`, `status-*`, `priority-*`, etc.). No agregar CSS modules nuevos para componentes migrados; evitar estilos duplicados.
 - Iconos UI: usar `lucide-react` (consistentes, tamaño/stroke uniforme). No emojis/SVG sueltos para iconografía de interfaz.

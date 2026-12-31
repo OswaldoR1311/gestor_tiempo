@@ -15,14 +15,12 @@ import { PwaInstallBanner } from './components/PwaInstallBanner';
 type View = 'today' | 'week';
 
 const emptyFilter: ActivityFilter = { status: 'all', priority: 'all', label: '', query: '' };
-const todayFilterState: ActivityFilter = { status: 'pending', priority: 'all', label: '', query: '' };
 
 export default function App() {
   const { theme, toggle } = useTheme();
   const [view, setView] = useState<View>('today');
   const [selectedDate, setSelectedDate] = useState<string>(todayKey());
   const [filter, setFilter] = useState<ActivityFilter>(emptyFilter);
-  const [todayFilter] = useState<ActivityFilter>(todayFilterState);
   const [editing, setEditing] = useState<Activity | null>(null);
   const [creating, setCreating] = useState(false);
   const [dbReady, setDbReady] = useState(false);
@@ -34,7 +32,7 @@ export default function App() {
       .catch((e) => setDbError(e instanceof Error ? e.message : 'Error inicializando la base de datos'));
   }, []);
 
-  const day = useDayActivities(selectedDate, todayFilter);
+  const day = useDayActivities(selectedDate, emptyFilter);
   const week = useWeekActivities(selectedDate, filter);
   const { labels, refresh: refreshLabels } = useLabels();
 
@@ -117,7 +115,7 @@ export default function App() {
           labels={labels}
           onEdit={handleEdit}
           onDelete={handleDelete}
-          onStatusChange={actions.changeStatus}
+          onComplete={(id) => void actions.changeStatus(id, 'completed')}
           onCreate={handleCreate}
         />
       );

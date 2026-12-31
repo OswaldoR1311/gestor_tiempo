@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { X } from 'lucide-react';
-import type { Activity, ActivityInput, ActivityPriority, ActivityRecurrence, ActivityStatus } from '../types';
+import type { Activity, ActivityInput, ActivityPriority, ActivityStatus } from '../types';
 
 interface Props {
   initial: Activity | null;
@@ -13,13 +13,11 @@ interface Props {
 
 interface FormState {
   title: string;
+  description: string;
   date: string;
   startTime: string;
   endTime: string;
   priority: ActivityPriority;
-  label: string;
-  recurrence: ActivityRecurrence;
-  reminderMinutesBefore: string; // '' = none
   status: ActivityStatus;
 }
 
@@ -27,25 +25,21 @@ function toFormState(initial: Activity | null, defaultDate: string): FormState {
   if (initial) {
     return {
       title: initial.title,
+      description: initial.description ?? '',
       date: initial.date,
       startTime: initial.startTime,
       endTime: initial.endTime,
       priority: initial.priority,
-      label: initial.label,
-      recurrence: initial.recurrence,
-      reminderMinutesBefore: initial.reminderMinutesBefore?.toString() ?? '',
       status: initial.status,
     };
   }
   return {
     title: '',
+    description: '',
     date: defaultDate,
     startTime: '09:00',
     endTime: '10:00',
     priority: 'medium',
-    label: '',
-    recurrence: 'none',
-    reminderMinutesBefore: '',
     status: 'pending',
   };
 }
@@ -79,6 +73,11 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
       setError('El título es obligatorio.');
       return;
     }
+    const description = form.description.trim();
+    if (description.length > 500) {
+      setError('La descripción no puede superar los 500 caracteres.');
+      return;
+    }
     if (!form.date) {
       setError('La fecha es obligatoria.');
       return;
@@ -91,21 +90,18 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
       setError('La hora de fin debe ser posterior a la hora de inicio.');
       return;
     }
-    const reminder = form.reminderMinutesBefore === '' ? null : Number(form.reminderMinutesBefore);
-    if (reminder !== null && (!Number.isFinite(reminder) || reminder < 0)) {
-      setError('El recordatorio debe ser un número de minutos válido (0 o más).');
-      return;
-    }
 
     const input: ActivityInput = {
       title,
+      description,
       date: form.date,
       startTime: form.startTime,
       endTime: form.endTime,
       priority: form.priority,
-      label: form.label.trim(),
-      recurrence: form.recurrence,
-      reminderMinutesBefore: reminder,
+      // Campos no expuestos en el form: preservar en edición, defaults seguros en creación.
+      label: initial?.label ?? '',
+      recurrence: initial?.recurrence ?? 'none',
+      reminderMinutesBefore: initial?.reminderMinutesBefore ?? null,
       status: form.status,
     };
 
@@ -162,27 +158,26 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
             />
           </Field>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field label="Fecha *">
-              <input
-                className={inputClass}
-                type="date"
-                value={form.date}
-                onChange={(e) => set('date', e.target.value)}
-                required
-              />
-            </Field>
-            <Field label="Etiqueta">
-              <input
-                className={inputClass}
-                type="text"
-                value={form.label}
-                onChange={(e) => set('label', e.target.value)}
-                placeholder="Ej. Trabajo, Personal"
-                maxLength={40}
-              />
-            </Field>
-          </div>
+          <Field label="Descripción">
+            <textarea
+              className={textAreaClass}
+              value={form.description}
+              onChange={(e) => set('description', e.target.value)}
+              placeholder="Añade detalles (opcional)"
+              maxLength={500}
+              rows={3}
+            />
+          </Field>
+
+          <Field label="Fecha *">
+            <input
+              className={inputClass}
+              type="date"
+              value={form.date}
+              onChange={(e) => set('date', e.target.value)}
+              required
+            />
+          </Field>
 
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <Field label="Hora inicio *">
@@ -218,40 +213,6 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
                 <option value="pending">Pendiente</option>
                 <option value="in_progress">En curso</option>
                 <option value="completed">Completada</option>
-              </select>
-            </Field>
-          </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <Field
-              label="Recurrencia"
-              hint={
-                form.recurrence === 'daily'
-                  ? 'Se repite cada día desde la fecha.'
-                  : form.recurrence === 'weekly'
-                    ? 'Se repite el mismo día de la semana.'
-                    : 'Solo ocurre en la fecha seleccionada.'
-              }
-            >
-              <select className={inputClass} value={form.recurrence} onChange={(e) => set('recurrence', e.target.value as ActivityRecurrence)}>
-                <option value="none">No se repite</option>
-                <option value="daily">Diaria</option>
-                <option value="weekly">Semanal</option>
-              </select>
-            </Field>
-            <Field label="Recordatorio" hint="Requiere permiso de notificaciones (o verás aviso en la app).">
-              <select
-                className={inputClass}
-                value={form.reminderMinutesBefore}
-                onChange={(e) => set('reminderMinutesBefore', e.target.value)}
-              >
-                <option value="">Sin recordatorio</option>
-                <option value="0">A la hora</option>
-                <option value="5">5 min antes</option>
-                <option value="10">10 min antes</option>
-                <option value="15">15 min antes</option>
-                <option value="30">30 min antes</option>
-                <option value="60">1 hora antes</option>
               </select>
             </Field>
           </div>
@@ -293,8 +254,11 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
   );
 }
 
-const inputClass =
-  'h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20';
+const controlBaseClass =
+  'w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20';
+
+const inputClass = `h-11 ${controlBaseClass}`;
+const textAreaClass = `min-h-24 ${controlBaseClass} resize-y py-2.5 leading-6`;
 
 function Field({ label, hint, children }: { label: string; hint?: string; children: React.ReactNode }) {
   return (
