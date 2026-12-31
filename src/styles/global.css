@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the existing `data-theme` attribute (set by useTheme). */
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  /* Base / surface */
+  --color-bg: #f8fafc;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f1f5f9;
+  --color-surface-hover: #eaf0f6;
+
+  /* Text */
+  --color-ink: #0f172a;
+  --color-ink-muted: #475569;
+  --color-ink-inverse: #ffffff;
+
+  /* Border */
+  --color-line: #e2e8f0;
+  --color-line-strong: #cbd5e1;
+
+  /* Accent (primary) */
+  --color-accent: #2563eb;
+  --color-accent-hover: #1d4ed8;
+  --color-accent-soft: #eff6ff;
+  --color-accent-ink: #1e40af;
+
+  /* Status */
+  --color-status-pending: #475569;
+  --color-status-pending-bg: #f1f5f9;
+  --color-status-progress: #1d4ed8;
+  --color-status-progress-bg: #eff6ff;
+  --color-status-done: #166534;
+  --color-status-done-bg: #f0fdf4;
+
+  /* Priority */
+  --color-priority-low: #166534;
+  --color-priority-low-bg: #f0fdf4;
+  --color-priority-medium: #92400e;
+  --color-priority-medium-bg: #fffbeb;
+  --color-priority-high: #b91c1c;
+  --color-priority-high-bg: #fef2f2;
+
+  /* Danger */
+  --color-danger: #dc2626;
+  --color-danger-bg: #fef2f2;
+
+  /* Focus */
+  --color-focus: #93c5fd;
+
+  --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --radius-card: 14px;
+  --radius-control: 10px;
+}
+
+:root {
+  color-scheme: light;
+  font-family: var(--font-sans);
+  line-height: 1.4;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --color-bg: #0b1120;
+  --color-surface: #111827;
+  --color-surface-muted: #172033;
+  --color-surface-hover: #1c2940;
+  --color-ink: #f8fafc;
+  --color-ink-muted: #94a3b8;
+  --color-ink-inverse: #0b1120;
+  --color-line: #1f2937;
+  --color-line-strong: #334155;
+  --color-accent: #3b82f6;
+  --color-accent-hover: #60a5fa;
+  --color-accent-soft: #172554;
+  --color-accent-ink: #dbeafe;
+  --color-status-pending: #94a3b8;
+  --color-status-pending-bg: #1e293b;
+  --color-status-progress: #60a5fa;
+  --color-status-progress-bg: #172554;
+  --color-status-done: #4ade80;
+  --color-status-done-bg: #052e1a;
+  --color-priority-low: #86efac;
+  --color-priority-low-bg: #052e1a;
+  --color-priority-medium: #fcd34d;
+  --color-priority-medium-bg: #3a2a05;
+  --color-priority-high: #fca5a5;
+  --color-priority-high-bg: #3f1515;
+  --color-danger: #f87171;
+  --color-danger-bg: #3f1515;
+  --color-focus: #60a5fa;
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+
+  body {
+    margin: 0;
+    background: var(--color-bg);
+    color: var(--color-ink);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  img,
+  svg {
+    display: block;
+  }
+}
