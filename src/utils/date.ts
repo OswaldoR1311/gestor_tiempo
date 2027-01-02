@@ -44,23 +44,28 @@ export function getWeekDays(weekStart: string): string[] {
   return Array.from({ length: 7 }, (_, i) => addDays(weekStart, i));
 }
 
+/** Capitaliza únicamente la primera letra (las preposiciones no llevan mayúscula en español). */
+function capitalizeFirst(text: string): string {
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
 export function formatHumanDate(key: string): string {
   const d = parseDateKey(key);
-  return d.toLocaleDateString('es-ES', {
+  return capitalizeFirst(d.toLocaleDateString('es-ES', {
     weekday: 'long',
     day: 'numeric',
     month: 'long',
-  });
+  }));
 }
 
 export function formatShortDate(key: string): string {
   const d = parseDateKey(key);
-  return d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' });
+  return capitalizeFirst(d.toLocaleDateString('es-ES', { weekday: 'short', day: 'numeric', month: 'short' }));
 }
 
 export function formatMonthYear(key: string): string {
   const d = parseDateKey(key);
-  return d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
+  return capitalizeFirst(d.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' }));
 }
 
 export function isSameDay(a: string, b: string): boolean {

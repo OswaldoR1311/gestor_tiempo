@@ -1,3 +1,4 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft, ChevronRight, Plus } from 'lucide-react';
 import type { Activity, ActivityFilter } from '../types';
 import { addDays, formatMonthYear, formatShortDate, todayKey } from '../utils/date';
@@ -14,8 +15,18 @@ interface Props {
   onFilterChange: (filter: ActivityFilter) => void;
   labels: string[];
   onEdit: (activity: Activity) => void;
+  onComplete: (id: string) => void;
   onSelectDay: (date: string) => void;
   onCreate: () => void;
+}
+
+function pendingCountOf(items: Activity[]): number {
+  return items.filter((a) => a.status === 'pending' || a.status === 'in_progress').length;
+}
+
+function initialDayIndex(days: string[]): number {
+  const todayIndex = days.indexOf(todayKey());
+  return todayIndex >= 0 ? todayIndex : 0;
 }
 
 export function WeekView({
@@ -29,9 +40,12 @@ export function WeekView({
   onFilterChange,
   labels,
   onEdit,
+  onComplete,
   onSelectDay,
   onCreate,
 }: Props) {
+  const [activeIndex, setActiveIndex] = useState(() => initialDayIndex(days));
+  const trackRef = useRef<HTMLDivElement>(null);
   const weekStart = days[0] ?? anchorDate;
   const weekEnd = days[6] ?? anchorDate;
   const today = todayKey();
@@ -40,24 +54,70 @@ export function WeekView({
     onFilterChange({ ...filter, [key]: value });
   };
 
-  const total = Array.from(byDate.values()).reduce((acc, arr) => acc + arr.length, 0);
+  const total = Array.from(byDate.values()).reduce((acc, arr) => acc + pendingCountOf(arr), 0);
+
+  const goTo = useCallback((index: number) => {
+    const clamped = Math.max(0, Math.min(days.length - 1, index));
+    setActiveIndex(clamped);
+    const track = trackRef.current;
+    if (!track) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    track.scrollTo({ left: clamped * track.clientWidth, behavior: reduced ? 'auto' : 'smooth' });
+  }, [days.length]);
+
+  useEffect(() => {
+    const index = initialDayIndex(days);
+    setActiveIndex(index);
+    const track = trackRef.current;
+    if (track) track.scrollLeft = index * track.clientWidth;
+  }, [weekStart]);
+
+  const onScroll = () => {
+    const track = trackRef.current;
+    if (!track || !track.clientWidth) return;
+    const index = Math.round(track.scrollLeft / track.clientWidth);
+    setActiveIndex((prev) => (prev === index ? prev : index));
+  };
+
+  const onTrackKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      goTo(activeIndex + 1);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      goTo(activeIndex - 1);
+    }
+  };
 
   return (
-    <section className="flex flex-col gap-4 pt-4 font-['Inter',system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif]" aria-label="Vista semanal">
+    <section className="flex flex-col gap-4 pt-4 font-sans sm:pt-6" aria-label="Vista semanal">
       <div className="flex flex-wrap items-start justify-between gap-4 max-[720px]:flex-col max-[720px]:items-stretch">
         <div>
-          <p className="m-0 mb-1 text-sm font-medium text-ink-muted">Calendario / Semana</p>
-          <h1 className="m-0 text-[1.7rem] leading-tight font-semibold text-ink capitalize max-[720px]:text-[1.35rem]">
+          <h1 className="m-0 text-[clamp(1.35rem,5.6vw,1.7rem)] leading-tight font-semibold tracking-[-0.025em] text-ink text-balance">
             {formatMonthYear(anchorDate)}
           </h1>
-          <p className="mt-2 mb-0 text-sm text-ink-muted">
-            {formatShortDate(weekStart)} - {formatShortDate(weekEnd)} · {total} actividades en la semana
-          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <span className="text-sm text-ink-muted">
+              {formatShortDate(weekStart)} - {formatShortDate(weekEnd)}
+            </span>
+            <span
+              className={[
+                'inline-flex min-w-8 items-center justify-center rounded-full border px-2.5 py-0.5 text-xs font-semibold tabular-nums',
+                total > 0
+                  ? 'border-accent/20 bg-accent-soft text-accent'
+                  : 'border-line bg-surface-muted text-ink-muted',
+              ].join(' ')}
+              title="Actividades pendientes o en curso"
+              aria-label={`${total} ${total === 1 ? 'actividad pendiente o en curso' : 'actividades pendientes o en curso'} en la semana`}
+            >
+              {total}
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-2 max-[720px]:w-full">
           <button
             type="button"
-            className="inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-accent px-4 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 max-[720px]:w-full"
+            className="focus-ring inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-accent px-4 text-sm font-semibold text-ink-inverse transition hover:bg-accent-hover active:bg-accent-hover max-[720px]:w-full"
             onClick={onCreate}
           >
             <Plus size={18} aria-hidden="true" />
@@ -70,7 +130,7 @@ export function WeekView({
         <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
-            className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-bg text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+            className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover"
             onClick={() => onAnchorDateChange(addDays(anchorDate, -7))}
             aria-label="Semana anterior"
           >
@@ -78,14 +138,14 @@ export function WeekView({
           </button>
           <button
             type="button"
-            className="inline-flex h-11 items-center rounded-[var(--radius-control)] border border-line bg-bg px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+            className="focus-ring inline-flex h-11 items-center rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-semibold text-accent transition-colors hover:bg-accent-soft active:bg-accent-soft"
             onClick={() => onAnchorDateChange(todayKey())}
           >
             Esta semana
           </button>
           <button
             type="button"
-            className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-bg text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+            className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover"
             onClick={() => onAnchorDateChange(addDays(anchorDate, 7))}
             aria-label="Semana siguiente"
           >
@@ -147,50 +207,110 @@ export function WeekView({
         </div>
       </div>
 
-      {error && <div className="rounded-lg border border-danger/20 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">{error}</div>}
+      {error && <div className="rounded-[var(--radius-card)] border border-danger/25 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">{error}</div>}
 
       {loading ? (
         <div className="flex flex-col items-center gap-2 rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-10 text-center">
           <p className="m-0 text-sm text-ink-muted">Cargando semana…</p>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-7">
-          {days.map((day) => {
-            const items = byDate.get(day) ?? [];
-            const isToday = day === today;
-            return (
-              <div
-                key={day}
-                className={[
-                  'flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-card)] border bg-surface',
-                  isToday ? 'border-accent/40 ring-1 ring-accent/15' : 'border-line',
-                ].join(' ')}
+        <div className="flex flex-col gap-3">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover disabled:cursor-default disabled:opacity-45"
+                onClick={() => goTo(activeIndex - 1)}
+                disabled={activeIndex === 0}
+                aria-label="Día anterior de la semana"
               >
-                <button
-                  type="button"
+                <ChevronLeft size={20} />
+              </button>
+              <span className="text-sm font-semibold text-ink" aria-live="polite">
+                {formatShortDate(days[activeIndex] ?? anchorDate)}
+              </span>
+              <button
+                type="button"
+                className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover disabled:cursor-default disabled:opacity-45"
+                onClick={() => goTo(activeIndex + 1)}
+                disabled={activeIndex >= days.length - 1}
+                aria-label="Día siguiente de la semana"
+              >
+                <ChevronRight size={20} />
+              </button>
+            </div>
+            <span className="inline-flex items-center rounded-full border border-line bg-surface-muted px-2.5 py-1 text-xs font-semibold tabular-nums text-ink-muted">
+              {activeIndex + 1} / {days.length}
+            </span>
+          </div>
+
+          <div
+            ref={trackRef}
+            onScroll={onScroll}
+            onKeyDown={onTrackKeyDown}
+            className="focus-ring flex w-full snap-x snap-mandatory overflow-x-auto pb-2"
+            role="region"
+            aria-label="Carrusel de días de la semana"
+            aria-roledescription="carrusel"
+            tabIndex={0}
+          >
+            {days.map((day) => {
+              const items = byDate.get(day) ?? [];
+              const pending = pendingCountOf(items);
+              const isToday = day === today;
+              return (
+                <div
+                  key={day}
+                  role="group"
+                  aria-roledescription="día"
+                  aria-label={formatShortDate(day)}
                   className={[
-                    'flex w-full items-center justify-between gap-2 border-b border-line px-3 py-3 text-left transition-colors',
-                    isToday ? 'bg-accent-soft hover:bg-accent-soft/80' : 'bg-surface-muted hover:bg-surface-hover',
+                    'flex w-full min-w-0 shrink-0 snap-start flex-col overflow-hidden rounded-[var(--radius-card)] border bg-surface',
+                    isToday ? 'border-accent/40' : 'border-line',
                   ].join(' ')}
-                  onClick={() => onSelectDay(day)}
                 >
-                  <span className="min-w-0 text-sm font-semibold capitalize text-ink">{formatShortDate(day)}</span>
-                  <span className="inline-flex min-w-6 shrink-0 items-center justify-center rounded-full border border-line bg-surface px-1.5 py-0.5 text-[0.72rem] font-semibold text-ink-muted">
-                    {items.length}
-                  </span>
-                </button>
-                <div className="flex min-h-[120px] flex-col gap-2.5 p-2.5">
-                  {items.length === 0 ? (
-                    <p className="m-0 px-1 py-4 text-center text-xs text-ink-muted">Sin actividades</p>
-                  ) : (
-                    items.map((activity) => (
-                      <ActivityCard key={`${day}-${activity.id}`} activity={activity} compact onEdit={onEdit} />
-                    ))
-                  )}
+                  <button
+                    type="button"
+                    className={[
+                      'focus-ring flex w-full items-center justify-between gap-2 border-b border-line px-4 py-3 text-left transition-colors',
+                      isToday ? 'bg-accent-soft hover:bg-accent-soft/80' : 'bg-surface-muted hover:bg-surface-hover active:bg-surface-hover',
+                    ].join(' ')}
+                    onClick={() => onSelectDay(day)}
+                  >
+                    <span className="min-w-0 text-sm font-semibold text-ink">{formatShortDate(day)}</span>
+                    <span
+                      className={[
+                        'inline-flex min-w-6 shrink-0 items-center justify-center rounded-full border px-1.5 py-0.5 text-[0.72rem] font-semibold tabular-nums',
+                        isToday
+                          ? 'border-accent/20 bg-surface text-accent'
+                          : 'border-line bg-surface text-ink-muted',
+                      ].join(' ')}
+                      title="Actividades pendientes o en curso"
+                      aria-label={`${pending} pendientes`}
+                    >
+                      {pending}
+                    </span>
+                  </button>
+                  <div className="flex min-h-[240px] flex-col">
+                    {items.length === 0 ? (
+                      <p className="m-0 px-4 py-10 text-center text-sm text-ink-muted">Sin actividades</p>
+                    ) : (
+                      items.map((activity) => (
+                        <ActivityCard
+                          key={`${day}-${activity.id}`}
+                          activity={activity}
+                          compact
+                          flush
+                          onEdit={onEdit}
+                          onComplete={onComplete}
+                        />
+                      ))
+                    )}
+                  </div>
                 </div>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
         </div>
       )}
     </section>
@@ -198,7 +318,7 @@ export function WeekView({
 }
 
 const controlBase =
-  'h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20';
+  'focus-ring h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent sm:text-sm';
 
 const dateInputClass = `${controlBase} w-auto min-w-0 flex-1 sm:max-w-[220px]`;
 

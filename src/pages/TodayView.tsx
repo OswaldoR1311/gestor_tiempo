@@ -52,9 +52,10 @@ export function TodayView({
     });
   }, [activities]);
 
-  const setFilter = <K extends keyof ActivityFilter>(key: K, value: ActivityFilter[K]) => {
-    onFilterChange({ ...filter, [key]: value });
-  };
+  const pendingCount = useMemo(
+    () => sortedActivities.filter((a) => a.status === 'pending' || a.status === 'in_progress').length,
+    [sortedActivities],
+  );
 
   const activeFilterCount = [
     filter.priority && filter.priority !== 'all',
@@ -64,26 +65,44 @@ export function TodayView({
 
   const hasActiveFilters = activeFilterCount > 0;
 
+  const setFilter = <K extends keyof ActivityFilter>(key: K, value: ActivityFilter[K]) => {
+    onFilterChange({ ...filter, [key]: value });
+  };
+
   return (
     <section
-      className="relative flex flex-col gap-5 pt-5 font-['Inter',system-ui,-apple-system,'Segoe_UI',Roboto,Helvetica,Arial,sans-serif] sm:pt-6"
+      className="relative flex flex-col gap-5 pt-5 font-sans sm:pt-7"
       aria-label="Vista de hoy"
     >
       <header className="flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="m-0 text-[0.8rem] font-medium tracking-[0.01em] text-ink-muted">
-            {isToday ? 'Hoy' : 'Fecha seleccionada'}
-          </p>
-          <h1 className="mt-2 mb-0 max-w-[18ch] text-[2.2rem] font-semibold leading-[1.06] tracking-[-0.02em] text-ink capitalize sm:text-[2.6rem]">
+          <h1 className="m-0 text-[clamp(1.5rem,6.4vw,2.5rem)] font-semibold leading-[1.12] tracking-[-0.025em] text-ink text-balance">
             {formatHumanDate(date)}
           </h1>
-          <p className="mt-3 mb-0 text-sm leading-6 text-ink-muted">
-            {sortedActivities.length === 0
-              ? hasActiveFilters
-                ? 'No hay actividades que coincidan con los filtros.'
-                : 'No hay actividades para este día.'
-              : `${sortedActivities.length} ${sortedActivities.length === 1 ? 'actividad' : 'actividades'}, ordenadas por prioridad.`}
-          </p>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <span
+              className={[
+                'inline-flex min-w-8 items-center justify-center rounded-full border px-2.5 py-1 text-sm font-semibold tabular-nums',
+                pendingCount > 0
+                  ? 'border-accent/20 bg-accent-soft text-accent'
+                  : 'border-line bg-surface-muted text-ink-muted',
+              ].join(' ')}
+              title="Actividades pendientes o en curso"
+              aria-label={`${pendingCount} ${pendingCount === 1 ? 'actividad pendiente o en curso' : 'actividades pendientes o en curso'}`}
+            >
+              {pendingCount}
+            </span>
+            <span
+              className={[
+                'inline-flex items-center rounded-full border px-2.5 py-1 text-xs font-medium',
+                isToday
+                  ? 'border-status-done/25 bg-status-done-bg text-status-done'
+                  : 'border-line bg-surface-muted text-ink-muted',
+              ].join(' ')}
+            >
+              {isToday ? 'Hoy' : 'Otra fecha'}
+            </span>
+          </div>
         </div>
 
         <button
@@ -92,7 +111,7 @@ export function TodayView({
           aria-expanded={filtersOpen}
           aria-controls="today-filters"
           className={[
-            'inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border px-3.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30',
+            'focus-ring inline-flex h-11 shrink-0 items-center gap-2 rounded-[var(--radius-control)] border px-3.5 text-sm font-medium transition-colors',
             filtersOpen || hasActiveFilters
               ? 'border-accent/40 bg-accent-soft text-accent'
               : 'border-line bg-surface text-ink-muted hover:bg-surface-muted hover:text-ink',
@@ -122,46 +141,48 @@ export function TodayView({
             <button
               type="button"
               onClick={() => setFiltersOpen(false)}
-              className="inline-grid size-9 place-items-center rounded-[10px] border border-transparent text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/25"
+              className="focus-ring inline-grid size-9 place-items-center rounded-[var(--radius-control)] border border-transparent text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
               aria-label="Cerrar filtros"
             >
               <X size={18} />
             </button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-bg text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
-              onClick={() => onDateChange(addDays(date, -1))}
-              aria-label="Día anterior"
-            >
-              <ChevronLeft size={20} />
-            </button>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-2">
             <input
               type="date"
-              className={dateInputClass}
+              className={`${dateInputClass} w-full sm:flex-1`}
               value={date}
               onChange={(e) => e.target.value && onDateChange(e.target.value)}
               aria-label="Seleccionar fecha"
             />
-            <button
-              type="button"
-              className="inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-bg text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
-              onClick={() => onDateChange(addDays(date, 1))}
-              aria-label="Día siguiente"
-            >
-              <ChevronRight size={20} />
-            </button>
-            {!isToday && (
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                className="inline-flex h-11 items-center rounded-[var(--radius-control)] border border-line bg-bg px-4 text-sm font-medium text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
-                onClick={() => onDateChange(todayKey())}
+                className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover"
+                onClick={() => onDateChange(addDays(date, -1))}
+                aria-label="Día anterior"
               >
-                Ir a hoy
+                <ChevronLeft size={20} />
               </button>
-            )}
+              <button
+                type="button"
+                className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-full border border-line bg-surface text-ink transition-colors hover:bg-surface-muted active:bg-surface-hover"
+                onClick={() => onDateChange(addDays(date, 1))}
+                aria-label="Día siguiente"
+              >
+                <ChevronRight size={20} />
+              </button>
+              {!isToday && (
+                <button
+                  type="button"
+                  className="focus-ring inline-flex h-11 flex-1 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface px-4 text-sm font-medium text-accent transition-colors hover:bg-accent-soft active:bg-accent-soft sm:flex-none"
+                  onClick={() => onDateChange(todayKey())}
+                >
+                  Ir a hoy
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
@@ -207,7 +228,7 @@ export function TodayView({
       )}
 
       {error && (
-        <div className="rounded-lg border border-danger/20 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">
+        <div className="rounded-[var(--radius-card)] border border-danger/25 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">
           {error}
         </div>
       )}
@@ -218,7 +239,7 @@ export function TodayView({
             <p className="m-0 text-sm text-ink-muted">Cargando actividades…</p>
           </div>
         ) : sortedActivities.length === 0 ? (
-          <div className="flex flex-col items-center gap-2.5 rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-10 text-center">
+          <div className="flex flex-col items-center gap-2.5 rounded-[var(--radius-card)] border border-dashed border-line bg-surface px-6 py-12 text-center">
             <div className="grid size-12 place-items-center rounded-full bg-surface-muted text-ink-muted" aria-hidden="true">
               <CalendarX2 size={24} />
             </div>
@@ -230,7 +251,7 @@ export function TodayView({
             </p>
             <button
               type="button"
-              className="mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-accent px-5 text-sm font-semibold text-white transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30"
+              className="focus-ring mt-2 inline-flex h-11 items-center justify-center gap-2 rounded-[var(--radius-control)] bg-accent px-5 text-sm font-semibold text-ink-inverse transition hover:bg-accent-hover"
               onClick={onCreate}
             >
               <Plus size={18} aria-hidden="true" />
@@ -257,7 +278,7 @@ export function TodayView({
         onClick={onCreate}
         aria-label="Nueva actividad"
         title="Nueva actividad"
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 inline-flex size-14 items-center justify-center rounded-full bg-accent text-white shadow-lg shadow-accent/25 transition hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 focus-visible:ring-offset-2 focus-visible:ring-offset-bg sm:bottom-[calc(1.75rem+env(safe-area-inset-bottom))] sm:right-[calc(1.75rem+env(safe-area-inset-right))]"
+        className="focus-ring fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-40 inline-flex size-14 items-center justify-center rounded-full bg-accent text-ink-inverse shadow-lg transition hover:bg-accent-hover sm:bottom-[calc(1.75rem+env(safe-area-inset-bottom))] sm:right-[calc(1.75rem+env(safe-area-inset-right))]"
       >
         <Plus size={26} aria-hidden="true" />
       </button>
@@ -266,11 +287,11 @@ export function TodayView({
 }
 
 const controlBase =
-  'h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20';
+  'focus-ring h-11 w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-surface px-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent sm:text-sm';
 
 const filterInputClass = controlBase;
 
-const dateInputClass = `${controlBase} w-auto min-w-0 flex-1 sm:max-w-[220px]`;
+const dateInputClass = `${controlBase} min-w-0 sm:max-w-[220px]`;
 
 function FilterField({ label, children }: { label: string; children: React.ReactNode }) {
   return (

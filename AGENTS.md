@@ -36,9 +36,15 @@ public/          # iconos estáticos PWA
 - Prioridad: `low | medium | high`.
 - `description`: texto libre opcional (máx. 500), por defecto `''`.
 - Recurrencia simple v1: `none | daily | weekly` (documentada en código y migración); no se expone en el formulario de creación/edición.
+- Confirmaciones: las acciones de estado final (completar) usan un modal propio accesible (`ConfirmModal`: `role="dialog"`, `aria-modal`, Escape/backdrop, foco inicial y retorno, tokens semánticos e iconos `lucide-react`), orquestado desde `App`; solo se escribe en BD tras confirmación positiva. La eliminación conserva `window.confirm` por ahora.
+- Estado `completed`: la card se atenúa por completo (`opacity-50`, sin ocultarla ni añadir columnas), derivado de `status`, en ambas vistas (Hoy y Semana); se mantienen activos Editar y Eliminar. El botón de completar está disponible en ambas vistas.
+- Contadores de actividades: se muestran como badge/pill numérico y cuentan solo `pending | in_progress`, excluyendo `completed`.
+- Recordatorios: no se disparan para actividades con `status === 'completed'`; al completar se retiran también los avisos visuales ya mostrados de esa actividad.
 - IDs: UUID v4 generados en cliente (`crypto.randomUUID()` con fallback).
-- UI: usar clases Tailwind + tokens semánticos (`bg-surface`, `text-ink`, `text-accent`, `status-*`, `priority-*`, etc.). No agregar CSS modules nuevos para componentes migrados; evitar estilos duplicados.
+- UI: usar clases Tailwind + tokens semánticos (`bg-surface`, `text-ink`, `text-ink-inverse`, `text-accent`, `status-*`, `priority-*`, `notice-*`, `bg-backdrop`, etc.). Reutilizar las utilidades `focus-ring` y `modal-panel` definidas en `global.css` en lugar de repetir anillos de foco o animaciones. No agregar CSS modules nuevos para componentes migrados; evitar estilos duplicados.
 - Iconos UI: usar `lucide-react` (consistentes, tamaño/stroke uniforme). No emojis/SVG sueltos para iconografía de interfaz.
+- Móvil primero: objetivos táctiles ≥44px (`size-11`/`h-11`), campos de formulario a `text-base` en móvil (evita el auto-zoom de iOS), `viewport-fit=cover` con safe areas `env()`, títulos fluidos con `text-balance` y sin desbordamiento horizontal de la página; la vista semanal usa carrusel horizontal con snap, una diapositiva por día al ancho completo del contenedor y cards `flush` (sin borde ni radio propios, separadas por divisores) alineadas con el resto de la vista.
+- Paleta: azul `#2457d6` (claro) / `#5b93ff` (oscuro) con superficies azuladas de tres niveles (`bg`, `surface`, `surface-muted`) y tokens semánticos en `global.css`; todo par de texto/fondo cumple ≥4.5:1 en ambos temas.
 - Cambios pequeños y verificables por hito.
 
 ## Comandos

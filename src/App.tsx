@@ -9,6 +9,7 @@ import { Header } from './components/Header';
 import { TodayView } from './pages/TodayView';
 import { WeekView } from './pages/WeekView';
 import { ActivityFormModal } from './components/ActivityFormModal';
+import { ConfirmModal } from './components/ConfirmModal';
 import { ReminderNotices } from './components/ReminderNotices';
 import { PwaInstallBanner } from './components/PwaInstallBanner';
 
@@ -23,6 +24,7 @@ export default function App() {
   const [filter, setFilter] = useState<ActivityFilter>(emptyFilter);
   const [editing, setEditing] = useState<Activity | null>(null);
   const [creating, setCreating] = useState(false);
+  const [confirmCompleteId, setConfirmCompleteId] = useState<string | null>(null);
   const [dbReady, setDbReady] = useState(false);
   const [dbError, setDbError] = useState<string | null>(null);
 
@@ -46,7 +48,7 @@ export default function App() {
     await todayForReminders.refresh();
   }, [todayForReminders.refresh]);
 
-  const { permission, requestPermission, notices, dismissNotice } = useReminders(
+  const { permission, requestPermission, notices, dismissNotice, clearActivityNotices } = useReminders(
     todayForReminders.activities,
     refreshRemindersSource,
   );
@@ -83,12 +85,24 @@ export default function App() {
     if (editing?.id === id) handleCloseForm();
   };
 
+  const handleCompleteRequest = useCallback((id: string) => {
+    setConfirmCompleteId(id);
+  }, []);
+
+  const handleCompleteConfirm = async () => {
+    if (!confirmCompleteId) return;
+    const id = confirmCompleteId;
+    setConfirmCompleteId(null);
+    await actions.changeStatus(id, 'completed');
+    clearActivityNotices(id);
+  };
+
   const isLoading = !dbReady && !dbError;
 
   const content = useMemo(() => {
     if (dbError) {
       return (
-        <div className="mt-4 rounded-[var(--radius-card)] border border-line bg-surface p-8 shadow-sm" role="alert">
+        <div className="mt-4 rounded-[var(--radius-card)] border border-line bg-surface p-8" role="alert">
           <h2 className="m-0 mb-2 text-lg font-semibold text-ink">Error al iniciar</h2>
           <p className="m-0 text-sm text-ink-muted">{dbError}</p>
           <p className="mt-2 mb-0 text-sm text-ink-muted">Revisa que el navegador permita IndexedDB y recarga la página.</p>
@@ -97,7 +111,7 @@ export default function App() {
     }
     if (isLoading) {
       return (
-        <div className="mt-4 rounded-[var(--radius-card)] border border-line bg-surface p-8 shadow-sm">
+        <div className="mt-4 rounded-[var(--radius-card)] border border-line bg-surface p-8">
           <p className="m-0 text-sm text-ink-muted">Cargando base de datos local…</p>
         </div>
       );
@@ -115,7 +129,7 @@ export default function App() {
           labels={labels}
           onEdit={handleEdit}
           onDelete={handleDelete}
-          onComplete={(id) => void actions.changeStatus(id, 'completed')}
+          onComplete={handleCompleteRequest}
           onCreate={handleCreate}
         />
       );
@@ -132,6 +146,7 @@ export default function App() {
         onFilterChange={setFilter}
         labels={labels}
         onEdit={handleEdit}
+        onComplete={handleCompleteRequest}
         onSelectDay={(d) => {
           setSelectedDate(d);
           setView('today');
@@ -139,7 +154,7 @@ export default function App() {
         onCreate={handleCreate}
       />
     );
-  }, [dbError, isLoading, view, selectedDate, day, week, filter, labels, actions.changeStatus]);
+  }, [dbError, isLoading, view, selectedDate, day, week, filter, labels, handleCompleteRequest]);
 
   return (
     <div className="flex min-h-screen flex-col">
@@ -153,7 +168,15 @@ export default function App() {
       />
       <PwaInstallBanner />
       <ReminderNotices notices={notices} onDismiss={dismissNotice} />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-10 pt-0 max-[720px]:px-3">{content}</main>
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pb-[max(2.5rem,env(safe-area-inset-bottom))] pt-0 max-[720px]:px-3">{content}</main>
+      {confirmCompleteId && (
+        <ConfirmModal
+          message="¿ Marcar como completada ?"
+          busy={actions.busy}
+          onCancel={() => setConfirmCompleteId(null)}
+          onConfirm={handleCompleteConfirm}
+        />
+      )}
       {creating && (
         <ActivityFormModal
           initial={editing}

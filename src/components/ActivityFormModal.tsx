@@ -119,8 +119,8 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
       aria-modal="true"
       aria-label={initial ? 'Editar actividad' : 'Nueva actividad'}
     >
-      <div className="absolute inset-0 bg-slate-900/45" onClick={onClose} aria-hidden="true" />
-      <div className="relative flex max-h-[calc(100vh-2rem)] w-full max-w-[720px] flex-col overflow-auto rounded-2xl border border-line bg-surface shadow-2xl max-[640px]:max-h-[calc(100vh-1rem)] max-[640px]:rounded-b-lg">
+      <div className="absolute inset-0 bg-backdrop" onClick={onClose} aria-hidden="true" />
+      <div className="modal-panel relative flex max-h-[calc(100dvh-2rem)] w-full max-w-[720px] flex-col overflow-auto rounded-[var(--radius-card)] border border-line bg-surface shadow-2xl max-[640px]:max-h-[calc(100dvh-0.5rem)] max-[640px]:rounded-b-lg">
         <div className="flex items-start justify-between gap-4 px-5 pt-5 sm:px-6 sm:pt-6">
           <div>
             <h2 className="m-0 text-xl font-semibold text-ink">
@@ -130,7 +130,7 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
           </div>
           <button
             type="button"
-            className="inline-grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] border border-line bg-bg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20"
+            className="focus-ring inline-grid size-10 shrink-0 place-items-center rounded-[var(--radius-control)] border border-line bg-bg text-ink-muted transition-colors hover:bg-surface-muted hover:text-ink"
             onClick={onClose}
             aria-label="Cerrar"
           >
@@ -138,9 +138,9 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
           </button>
         </div>
 
-        <form className="flex flex-col gap-4 p-5 sm:p-6" onSubmit={handleSubmit}>
+        <form className="flex flex-col gap-4 p-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] sm:p-6" onSubmit={handleSubmit}>
           {error && (
-            <div className="rounded-lg border border-danger/20 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">
+            <div className="rounded-[var(--radius-control)] border border-danger/25 bg-danger-bg px-4 py-3 text-sm text-danger" role="alert">
               {error}
             </div>
           )}
@@ -154,7 +154,6 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
               placeholder="Ej. Reunión de equipo"
               maxLength={120}
               required
-              autoFocus
             />
           </Field>
 
@@ -222,7 +221,7 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
               {onDelete && (
                 <button
                   type="button"
-                  className="inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] border border-danger/30 bg-transparent px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger-bg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-danger/20 disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
+                  className="focus-ring inline-flex h-11 w-full items-center justify-center rounded-[var(--radius-control)] border border-danger/30 bg-transparent px-4 text-sm font-semibold text-danger transition-colors hover:bg-danger-bg disabled:cursor-not-allowed disabled:opacity-65 sm:w-auto"
                   onClick={() => void onDelete()}
                   disabled={busy}
                 >
@@ -233,7 +232,7 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
             <div className="flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
               <button
                 type="button"
-                className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-line bg-bg px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/20 disabled:cursor-not-allowed disabled:opacity-65"
+                className="focus-ring inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-line bg-bg px-4 text-sm font-semibold text-ink transition-colors hover:bg-surface-muted disabled:cursor-not-allowed disabled:opacity-65"
                 onClick={onClose}
                 disabled={busy}
               >
@@ -241,7 +240,7 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
               </button>
               <button
                 type="submit"
-                className="inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-accent px-5 text-sm font-semibold text-white transition-colors hover:bg-accent-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/30 disabled:cursor-not-allowed disabled:opacity-65"
+                className="focus-ring inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-accent px-5 text-sm font-semibold text-ink-inverse transition-colors hover:bg-accent-hover disabled:cursor-not-allowed disabled:opacity-65"
                 disabled={busy}
               >
                 {busy ? 'Guardando…' : 'Guardar'}
@@ -255,7 +254,7 @@ export function ActivityFormModal({ initial, defaultDate, busy = false, onSave, 
 }
 
 const controlBaseClass =
-  'w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-sm text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent focus:ring-2 focus:ring-accent/20';
+  'focus-ring w-full min-w-0 rounded-[var(--radius-control)] border border-line bg-bg px-3 text-base text-ink outline-none transition placeholder:text-ink-muted/70 focus:border-accent sm:text-sm';
 
 const inputClass = `h-11 ${controlBaseClass}`;
 const textAreaClass = `min-h-24 ${controlBaseClass} resize-y py-2.5 leading-6`;

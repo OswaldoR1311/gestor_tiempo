@@ -13,19 +13,19 @@ export function ReminderNotices({ notices, onDismiss }: Props) {
       {notices.map((n) => (
         <div
           key={n.id}
-          className="flex items-start gap-3 rounded-[10px] border border-amber-300/70 bg-amber-50 px-4 py-3 text-amber-900 shadow-sm dark:border-amber-700/50 dark:bg-amber-950/40 dark:text-amber-100"
+          className="flex items-start gap-3 rounded-[var(--radius-control)] border border-notice-border bg-notice px-4 py-3 text-notice"
           role="status"
         >
-          <div className="mt-0.5 text-amber-600 dark:text-amber-300" aria-hidden="true">
+          <div className="mt-0.5 shrink-0 text-notice-icon" aria-hidden="true">
             <BellRing size={18} />
           </div>
           <div className="min-w-0 flex-1">
             <p className="m-0 text-sm font-bold">{n.title}</p>
-            <p className="mt-0.5 mb-0 text-[0.82rem] opacity-90">{n.body}</p>
+            <p className="mt-0.5 mb-0 text-sm opacity-90 sm:text-[0.82rem]">{n.body}</p>
           </div>
           <button
             type="button"
-            className="inline-grid place-items-center rounded p-1 text-current/80 transition hover:bg-black/5 hover:text-current dark:hover:bg-white/10"
+            className="focus-ring inline-grid size-11 shrink-0 place-items-center rounded-[var(--radius-control)] transition hover:bg-ink/5 active:bg-ink/10 sm:size-8"
             onClick={() => onDismiss(n.id)}
             aria-label="Cerrar aviso"
           >

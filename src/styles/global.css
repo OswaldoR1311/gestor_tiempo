@@ -4,49 +4,58 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 @theme {
-  /* Base / surface */
-  --color-bg: #f8fafc;
+  /* Base / surface — cool-tinted neutrals that harmonize with the blue identity */
+  --color-bg: #f6f8fc;
   --color-surface: #ffffff;
-  --color-surface-muted: #f1f5f9;
-  --color-surface-hover: #eaf0f6;
+  --color-surface-muted: #eff3f9;
+  --color-surface-hover: #e6ecf6;
 
   /* Text */
-  --color-ink: #0f172a;
-  --color-ink-muted: #475569;
+  --color-ink: #111827;
+  --color-ink-muted: #52627a;
   --color-ink-inverse: #ffffff;
 
   /* Border */
-  --color-line: #e2e8f0;
-  --color-line-strong: #cbd5e1;
+  --color-line: #e3e9f2;
+  --color-line-strong: #c9d4e5;
 
   /* Accent (primary) */
-  --color-accent: #2563eb;
-  --color-accent-hover: #1d4ed8;
-  --color-accent-soft: #eff6ff;
-  --color-accent-ink: #1e40af;
+  --color-accent: #2457d6;
+  --color-accent-hover: #1b45b3;
+  --color-accent-soft: #eaf1ff;
+  --color-accent-ink: #1742a8;
 
   /* Status */
-  --color-status-pending: #475569;
-  --color-status-pending-bg: #f1f5f9;
+  --color-status-pending: #596882;
+  --color-status-pending-bg: #eef1f6;
   --color-status-progress: #1d4ed8;
-  --color-status-progress-bg: #eff6ff;
-  --color-status-done: #166534;
-  --color-status-done-bg: #f0fdf4;
+  --color-status-progress-bg: #e8f0ff;
+  --color-status-done: #157a4c;
+  --color-status-done-bg: #e7f8ef;
 
-  /* Priority */
-  --color-priority-low: #166534;
-  --color-priority-low-bg: #f0fdf4;
-  --color-priority-medium: #92400e;
-  --color-priority-medium-bg: #fffbeb;
-  --color-priority-high: #b91c1c;
-  --color-priority-high-bg: #fef2f2;
+  /* Priority — distinct hues for low / medium / high */
+  --color-priority-low: #147a63;
+  --color-priority-low-bg: #e6f6f2;
+  --color-priority-medium: #9a5706;
+  --color-priority-medium-bg: #fff5e3;
+  --color-priority-high: #b42318;
+  --color-priority-high-bg: #fef0ee;
 
   /* Danger */
-  --color-danger: #dc2626;
-  --color-danger-bg: #fef2f2;
+  --color-danger: #c92820;
+  --color-danger-bg: #fef1f0;
+
+  /* Reminder notices */
+  --color-notice: #8a4d06;
+  --color-notice-bg: #fff6e6;
+  --color-notice-border: #f2cf8b;
+  --color-notice-icon: #a15a06;
+
+  /* Overlay */
+  --color-backdrop: rgb(15 23 42 / 0.42);
 
   /* Focus */
-  --color-focus: #93c5fd;
+  --color-focus: #2457d6;
 
   --font-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
   --radius-card: 14px;
@@ -62,36 +71,65 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* Dark theme is composed as three blue-tinted elevation levels, not a mechanical inversion. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --color-bg: #0b1120;
-  --color-surface: #111827;
-  --color-surface-muted: #172033;
-  --color-surface-hover: #1c2940;
-  --color-ink: #f8fafc;
-  --color-ink-muted: #94a3b8;
-  --color-ink-inverse: #0b1120;
-  --color-line: #1f2937;
-  --color-line-strong: #334155;
-  --color-accent: #3b82f6;
-  --color-accent-hover: #60a5fa;
-  --color-accent-soft: #172554;
-  --color-accent-ink: #dbeafe;
-  --color-status-pending: #94a3b8;
+  --color-bg: #0b1220;
+  --color-surface: #131c2e;
+  --color-surface-muted: #1b263b;
+  --color-surface-hover: #23314a;
+  --color-ink: #f2f6fc;
+  --color-ink-muted: #a6b4cc;
+  --color-ink-inverse: #0a1222;
+  --color-line: #27344c;
+  --color-line-strong: #384862;
+  --color-accent: #5b93ff;
+  --color-accent-hover: #7aa9ff;
+  --color-accent-soft: #152645;
+  --color-accent-ink: #cfe0ff;
+  --color-status-pending: #a7b4c9;
   --color-status-pending-bg: #1e293b;
-  --color-status-progress: #60a5fa;
-  --color-status-progress-bg: #172554;
-  --color-status-done: #4ade80;
-  --color-status-done-bg: #052e1a;
-  --color-priority-low: #86efac;
-  --color-priority-low-bg: #052e1a;
-  --color-priority-medium: #fcd34d;
-  --color-priority-medium-bg: #3a2a05;
-  --color-priority-high: #fca5a5;
-  --color-priority-high-bg: #3f1515;
-  --color-danger: #f87171;
-  --color-danger-bg: #3f1515;
-  --color-focus: #60a5fa;
+  --color-status-progress: #7fb0ff;
+  --color-status-progress-bg: #162a4a;
+  --color-status-done: #5ee0a0;
+  --color-status-done-bg: #0c2f21;
+  --color-priority-low: #5dd7bd;
+  --color-priority-low-bg: #0d2e29;
+  --color-priority-medium: #f6c86e;
+  --color-priority-medium-bg: #3a2b0d;
+  --color-priority-high: #ff9c92;
+  --color-priority-high-bg: #40201d;
+  --color-danger: #ff8a80;
+  --color-danger-bg: #3d1c1a;
+  --color-notice: #f9d58d;
+  --color-notice-bg: #35280d;
+  --color-notice-border: #8a641c;
+  --color-notice-icon: #f2c05c;
+  --color-backdrop: rgb(4 9 20 / 0.74);
+  --color-focus: #7aa9ff;
+}
+
+@utility focus-ring {
+  outline: none;
+
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-focus);
+  }
+}
+
+@utility modal-panel {
+  animation: modal-in 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 @layer base {
@@ -111,6 +149,22 @@
     margin: 0;
     background: var(--color-bg);
     color: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background: var(--color-accent-soft);
+    color: var(--color-accent-ink);
+  }
+
+  input,
+  textarea,
+  select {
+    caret-color: var(--color-accent);
+  }
+
+  * {
+    scrollbar-color: var(--color-line-strong) transparent;
   }
 
   button,
@@ -128,5 +182,11 @@
   img,
   svg {
     display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .modal-panel {
+    animation: none;
   }
 }

@@ -38,12 +38,17 @@ export function useReminders(activities: Activity[], onNotified: () => Promise<v
     setNotices((prev) => prev.filter((n) => n.id !== id));
   }, []);
 
+  const clearActivityNotices = useCallback((activityId: string) => {
+    setNotices((prev) => prev.filter((n) => n.activityId !== activityId));
+  }, []);
+
   useEffect(() => {
     const check = async () => {
       const now = new Date();
       const today = todayKey();
 
       for (const activity of activities) {
+        if (activity.status === 'completed') continue;
         if (activity.reminderMinutesBefore == null) continue;
         if (!occursOnDate(activity, today)) continue;
 
@@ -111,5 +116,5 @@ export function useReminders(activities: Activity[], onNotified: () => Promise<v
     return () => window.clearInterval(id);
   }, [activities, onNotified]);
 
-  return { permission, requestPermission, notices, dismissNotice };
+  return { permission, requestPermission, notices, dismissNotice, clearActivityNotices };
 }

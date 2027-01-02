@@ -117,7 +117,7 @@ function Banner({
   return (
     <div
       className={[
-        'flex items-center justify-between gap-4 rounded-[10px] border px-4 py-3 max-[720px]:flex-col max-[720px]:items-start',
+        'flex items-center justify-between gap-4 rounded-[var(--radius-control)] border px-4 py-3 max-[720px]:flex-col max-[720px]:items-start',
         tone === 'accent' ? 'border-accent/25 bg-accent-soft' : 'border-line bg-surface',
       ].join(' ')}
     >
@@ -125,7 +125,7 @@ function Banner({
         <div className="mt-0.5 shrink-0" aria-hidden="true">{icon}</div>
         <div className="flex flex-col gap-0.5 text-sm text-ink">
           <strong className="font-semibold">{title}</strong>
-          <span className="text-[0.82rem] text-ink-muted">{message}</span>
+          <span className="text-sm text-ink-muted sm:text-[0.82rem]">{message}</span>
         </div>
       </div>
       <div className="flex shrink-0 gap-2 max-[720px]:w-full">{actions}</div>
@@ -137,7 +137,7 @@ function PrimaryButton({ onClick, children }: { onClick: () => void; children: R
   return (
     <button
       type="button"
-      className="inline-flex items-center justify-center rounded-lg bg-accent px-3.5 py-2 text-[0.84rem] font-semibold text-white transition hover:bg-accent-hover max-[720px]:flex-1"
+      className="focus-ring inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] bg-accent px-3.5 text-[0.875rem] font-semibold text-ink-inverse transition hover:bg-accent-hover active:bg-accent-hover sm:h-10 max-[720px]:flex-1"
       onClick={onClick}
     >
       {children}
@@ -149,7 +149,7 @@ function SecondaryButton({ onClick, children }: { onClick: () => void; children:
   return (
     <button
       type="button"
-      className="inline-flex items-center justify-center rounded-lg border border-line bg-surface px-3.5 py-2 text-[0.84rem] font-semibold text-ink transition hover:bg-surface-muted max-[720px]:flex-1"
+      className="focus-ring inline-flex h-11 items-center justify-center rounded-[var(--radius-control)] border border-line bg-surface px-3.5 text-[0.875rem] font-semibold text-ink transition hover:bg-surface-muted active:bg-surface-hover sm:h-10 max-[720px]:flex-1"
       onClick={onClick}
     >
       {children}
